@@ -381,7 +381,7 @@ final class LogCameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutpu
     @Published var rawAvailable = false
     @Published var shutterFlashTick = 0
 
-    @Published var captureMode: CaptureMode = (CaptureMode(rawValue: Defaults.int("lcp_captureMode", 0)) ?? .video) {
+    @Published var captureMode: CaptureMode = .video {
         didSet {
             Defaults.set(captureMode.rawValue, "lcp_captureMode")
             reconfigureFormat()

@@ -250,13 +250,6 @@ struct MainCameraView: View {
 
     private var bottomDeck: some View {
         VStack(spacing: 8) {
-            if !camera.isRecording {
-                CUModeSwitch(
-                    titles: CaptureMode.allCases.map { $0.title },
-                    selection: modeSelection
-                )
-            }
-
             LensBar(camera: camera, m: camera.manual)
 
             if showManual {
@@ -408,22 +401,6 @@ struct CinemaSettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Picker("Photo format", selection: $camera.photoFormat) {
-                        ForEach(PhotoFormat.allCases) { Text($0.label).tag($0) }
-                    }
-                    HStack {
-                        Text("RAW on this camera")
-                        Spacer()
-                        Text(camera.captureMode != .photo ? "Switch to Photo" : (camera.rawAvailable ? "Available" : "Not available"))
-                            .foregroundColor(.secondary)
-                    }
-                } header: {
-                    Text("Photo")
-                } footer: {
-                    Text("RAW saves an uncompressed DNG, about 25 MB each. The iPhone 13 has no ProRAW, so these are standard Bayer DNGs from the 0.5x and 1x cameras, always full frame (no digital zoom). If Photos can't be reached, files go to Files › Reel › RAW.")
-                }
-
                 Section {
                     Picker("Colour profile", selection: $camera.profile) {
                         ForEach(ColorProfile.allCases) { Text($0.label).tag($0) }

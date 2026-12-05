@@ -15,9 +15,9 @@ targets:
         CFBundleDisplayName: Reel
         CFBundleShortVersionString: "2.0.0"
         CFBundleVersion: "3"
-        NSCameraUsageDescription: Record 10-bit Log video and take RAW photos.
+        NSCameraUsageDescription: Record 10-bit Log video.
         NSMicrophoneUsageDescription: Record audio with your videos.
-        NSPhotoLibraryAddUsageDescription: Save photos, RAW files and video to your Photos library.
+        NSPhotoLibraryAddUsageDescription: Save your videos to your Photos library.
         NSMotionUsageDescription: Level the horizon, stabilise video and write Gyroflow logs.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
