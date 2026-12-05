@@ -112,6 +112,16 @@ struct MainCameraView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
+            if let c = camera.countdown {
+                Text("\(c)")
+                    .font(.system(size: 110, weight: .thin))
+                    .monospacedDigit()
+                    .foregroundColor(.white)
+                    .shadow(color: .black.opacity(0.5), radius: 10)
+                    .allowsHitTesting(false)
+                    .accessibilityLabel("Recording starts in \(c)")
+            }
+
             hud
 
             if camera.permissionDenied {
@@ -269,7 +279,7 @@ struct MainCameraView: View {
 
                 Spacer()
 
-                CUShutterButton(isVideo: !isPhoto, isRecording: camera.isRecording) {
+                CUShutterButton(isVideo: !isPhoto, isRecording: camera.isRecording || camera.countdown != nil) {
                     if isPhoto {
                         camera.capturePhoto()
                     } else {
@@ -415,6 +425,11 @@ struct CinemaSettingsSheet: View {
                     }
                     Picker("Bitrate", selection: $camera.bitrate) {
                         ForEach(VideoBitrate.allCases) { Text($0.label).tag($0) }
+                    }
+                    Picker("Start delay", selection: $camera.startDelay) {
+                        Text("Off").tag(0)
+                        Text("3 seconds").tag(3)
+                        Text("10 seconds").tag(10)
                     }
                     Toggle("All-Intra", isOn: $camera.allIntraCrispFrames)
                     Button("Apply 12MP Open Gate preset") {

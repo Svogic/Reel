@@ -524,6 +524,14 @@ final class LogCameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutpu
     private var timer: Timer?
     private var recStartTime: Date?
     private var thermalObserver: NSObjectProtocol?
+    private var lastToggle = Date.distantPast
+    private var countdownTimer: Timer?
+
+    /// Seconds to wait before a recording starts (0 = immediately). Handy for tripod and gimbal shots.
+    @Published var startDelay: Int = Defaults.int("lcp_startDelay", 0) {
+        didSet { Defaults.set(startDelay, "lcp_startDelay") }
+    }
+    @Published var countdown: Int?
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
 
     override init() {
@@ -619,7 +627,8 @@ final class LogCameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutpu
 
     func stop() {
         motion.stop()
-        if isRecording { toggleRecording() }
+        cancelCountdown()
+        if isRecording { stopRecording() }
         sessionQueue.async {
             self.isActive = false
             if self.session.isRunning {
@@ -1073,12 +1082,45 @@ final class LogCameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutpu
     // MARK: - Recording (10-bit HEVC Main10)
 
     func toggleRecording() {
+        // Ignore a double tap so two writers never start at once.
+        let now = Date()
+        guard now.timeIntervalSince(lastToggle) > 0.6 else { return }
+        lastToggle = now
         haptic.impactOccurred()
         if isRecording {
             stopRecording()
+        } else if countdown != nil {
+            cancelCountdown()
+        } else if startDelay > 0 {
+            beginCountdown()
         } else {
             startRecording()
         }
+    }
+
+    private func beginCountdown() {
+        countdown = startDelay
+        countdownTimer?.invalidate()
+        countdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] t in
+            guard let self else { t.invalidate(); return }
+            let next = (self.countdown ?? 1) - 1
+            if next <= 0 {
+                t.invalidate()
+                self.countdownTimer = nil
+                self.countdown = nil
+                CUHaptics.press()
+                self.startRecording()
+            } else {
+                self.countdown = next
+                CUHaptics.tap()
+            }
+        }
+    }
+
+    private func cancelCountdown() {
+        countdownTimer?.invalidate()
+        countdownTimer = nil
+        countdown = nil
     }
 
     private func startRecording() {
@@ -1212,6 +1254,12 @@ final class LogCameraEngine: NSObject, ObservableObject, AVCaptureVideoDataOutpu
                 self.timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
                     guard let self, let start = self.recStartTime else { return }
                     self.elapsedSeconds = Int(Date().timeIntervalSince(start))
+                    // Stop cleanly before the disk fills up and corrupts the clip.
+                    if self.elapsedSeconds % 2 == 0, let free = StorageGuard.freeBytes(), free < 150_000_000 {
+                        CUHaptics.warning()
+                        self.showStatus("Stopped: storage almost full")
+                        self.stopRecording()
+                    }
                 }
             }
         }
