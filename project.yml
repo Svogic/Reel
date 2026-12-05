@@ -1,0 +1,45 @@
+name: Reel
+options:
+  bundleIdPrefix: com.local
+targets:
+  Reel:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Reel
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "3"
+        NSCameraUsageDescription: Record 10-bit Log video and take RAW photos.
+        NSMicrophoneUsageDescription: Record audio with your videos.
+        NSPhotoLibraryAddUsageDescription: Save photos, RAW files and video to your Photos library.
+        NSMotionUsageDescription: Level the horizon, stabilise video and write Gyroflow logs.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        UIViewControllerBasedStatusBarAppearance: false
+        UIRequiredDeviceCapabilities:
+          - arm64
+          - metal
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.Reel
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MTL_FAST_MATH: YES
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: Photos.framework
+      - sdk: CoreMotion.framework
+      - sdk: ImageIO.framework
+      - sdk: CoreImage.framework
